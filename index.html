@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Diario de Fórmula 1</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: all 0.3s ease;
+            color: #212529;
+        }
+        .dark-mode {
+            background-color: #1a1a1a;
+            color: #ffffff !important;
+        }
+        .dark-mode .card {
+            background-color: #2d2d2d;
+            border-color: #444;
+            color: #ffffff !important;
+        }
+        .dark-mode .card-title,
+        .dark-mode .card-text,
+        .dark-mode .form-label,
+        .dark-mode .text-muted {
+            color: #ffffff !important;
+        }
+        .dark-mode .form-control, 
+        .dark-mode .form-select {
+            background-color: #333;
+            color: #fff;
+            border-color: #555;
+        }
+        .dark-mode .input-group-text {
+            background-color: #444;
+            color: #fff;
+            border-color: #555;
+        }
+        .dark-mode .badge {
+            color: white !important;
+        }
+        .header {
+            background: linear-gradient(135deg, #e10600 0%, #9e0000 100%);
+            color: white;
+        }
+        .card {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+            margin-bottom: 20px;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        .btn-danger {
+            background-color: #e10600;
+            border: none;
+        }
+        .btn-danger:hover {
+            background-color: #9e0000;
+        }
+        .circuit-img {
+            height: 150px;
+            object-fit: cover;
+            width: 100%;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6c757d;
+        }
+        .race-card {
+            transition: transform 0.15s ease-in-out;
+            position: relative;
+            overflow: hidden;
+            min-height: 500px;
+        }
+        .race-card:hover {
+            transform: translateY(-3px);
+        }
+        .circuit-img {
+            border-top-left-radius: 0.375rem;
+            border-top-right-radius: 0.375rem;
+        }
+        .circuit-flag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 30px;
+            height: 20px;
+            border-radius: 3px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            font-size: 16px;
+            text-align: center;
+            line-height: 20px;
+            z-index: 10;
+        }
+        .race-score {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            z-index: 10;
+        }
+        .progress {
+            height: 6px;
+        }
+        .driver-tag {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.5rem;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .race-card {
+            animation: fadeIn 0.5s ease-out;
+        }
+        .stats-card {
+            transition: all 0.3s ease;
+        }
+        .stats-card:hover {
+            transform: scale(1.05);
+        }
+        .classification-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.3rem;
+            margin-top: 0.5rem;
+        }
+        .classification-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.3rem;
+            border-radius: 0.25rem;
+            background-color: #f8f9fa;
+            font-size: 0.8rem;
+        }
+        .dark-mode .classification-item {
+            background-color: #2d2d2d;
+        }
+        .position-badge {
+            width: 25px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.75rem;
+        }
+        .driver-name {
+            flex: 1;
+            margin: 0 0.5rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .view-classification-btn {
+            font-size: 0.7rem;
+            padding: 0.1rem 0.5rem;
+        }
+        .modal-classification {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .classification-table {
+            width: 100%;
+            font-size: 0.9rem;
+        }
+        .classification-table th {
+            background-color: #e10600;
+            color: white;
+            padding: 0.5rem;
+        }
+        .classification-table td {
+            padding: 0.4rem;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .dark-mode .classification-table td {
+            border-bottom: 1px solid #444;
+        }
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.4rem;
+        }
+        .circuit-option {
+            padding: 8px 12px;
+            border-bottom: 1px solid #eee;
+        }
+        .dark-mode .circuit-option {
+            border-bottom: 1px solid #444;
+        }
+    </style>
+</head>
+<body>
+    <header class="header py-4 mb-4">
+        <div class="container">
+            <h1 class="text-center"><i class="bi bi-speedometer2"></i> Mi Diario de Fórmula 1</h1>
+            <p class="text-center lead">Registrá todas las carreras de la temporada</p>
+            <div class="text-center mb-3">
+                <button class="btn btn-outline-light btn-sm me-2" onclick="toggleDarkMode()">
+                    <i class="bi bi-moon"></i> Modo Oscuro
+                </button>
+                <button class="btn btn-outline-light btn-sm" onclick="calculateStatistics()">
+                    <i class="bi bi-graph-up"></i> Ver Estadísticas
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-lg-10 mx-auto">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-plus-circle"></i> Agregar Nueva Carrera</h5>
+                        <form id="raceForm" class="row g-3">
+                            <div class="col-md-4">
+                                <label for="season" class="form-label">Temporada</label>
+                                <input type="number" class="form-control" id="season" value="2024" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="round" class="form-label">Número de Carrera</label>
+                                <input type="number" class="form-control" id="round" required min="1">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="date" class="form-label">Fecha</label>
+                                <input type="date" class="form-control" id="date" required>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label for="gpSelector" class="form-label">Seleccionar Gran Premio</label>
+                                <select class="form-select" id="gpSelector" required>
+                                    <option value="">-- Elegí un GP --</option>
+                                    <option value="bahrein" data-circuit="Circuito Internacional de Bahrein" data-location="Sakhir" data-length="5.412">Bahrein</option>
+                                    <option value="arabia" data-circuit="Circuito Corniche de Yeddah" data-location="Yeddah" data-length="6.175">Arabia Saudita</option>
+                                    <option value="australia" data-circuit="Circuito de Melbourne" data-location="Melbourne" data-length="5.303">Australia</option>
+                                    <option value="japon" data-circuit="Circuito de Suzuka" data-location="Suzuka" data-length="5.807">Japón</option>
+                                    <option value="china" data-circuit="Circuito Internacional de Shanghai" data-location="Shanghai" data-length="5.461">China</option>
+                                    <option value="miami" data-circuit="Circuito de Miami" data-location="Miami" data-length="5.410">Miami</option>
+                                    <option value="emilia" data-circuit="Autódromo Enzo e Dino Ferrari" data-location="Imola" data-length="4.909">Emilia-Romaña</option>
+                                    <option value="monaco" data-circuit="Circuito de Mónaco" data-location="Monte Carlo" data-length="3.337">Mónaco</option>
+                                    <option value="canada" data-circuit="Circuito Gilles Villeneuve" data-location="Montreal" data-length="4.361">Canadá</option>
+                                    <option value="espana" data-circuit="Circuit de Barcelona-Catalunya" data-location="Barcelona" data-length="4.657">España</option>
+                                    <option value="austria" data-circuit="Red Bull Ring" data-location="Spielberg" data-length="4.318">Austria</option>
+                                    <option value="gran-bretana" data-circuit="Circuito de Silverstone" data-location="Silverstone" data-length="5.891">Gran Bretaña</option>
+                                    <option value="hungria" data-circuit="Hungaroring" data-location="Mogyoród" data-length="4.381">Hungría</option>
+                                    <option value="belgica" data-circuit="Circuito de Spa-Francorchamps" data-location="Stavelot" data-length="7.004">Bélgica</option>
+                                    <option value="paises-bajos" data-circuit="Circuito de Zandvoort" data-location="Zandvoort" data-length="4.259">Países Bajos</option>
+                                    <option value="monza" data-circuit="Autodromo Nazionale di Monza" data-location="Monza" data-length="5.793">Italia</option>
+                                    <option value="azerbaiyan" data-circuit="Circuito de Bakú" data-location="Bakú" data-length="6.003">Azerbaiyán</option>
+                                    <option value="singapur" data-circuit="Circuito de Singapur" data-location="Singapur" data-length="5.063">Singapur</option>
+                                    <option value="austin" data-circuit="Circuito de las Américas" data-location="Austin" data-length="5.513">Austin</option>
+                                    <option value="mexico" data-circuit="Autódromo Hermanos Rodríguez" data-location="Ciudad de México" data-length="4.304">México</option>
+                                    <option value="brasil" data-circuit="Autódromo José Carlos Pace" data-location="São Paulo" data-length="4.309">Brasil</option>
+                                    <option value="las-vegas" data-circuit="Circuito de Las Vegas" data-location="Las Vegas" data-length="6.201">Las Vegas</option>
+                                    <option value="qatar" data-circuit="Circuito Internacional de Lusail" data-location="Lusail" data-length="5.380">Qatar</option>
+                                    <option value="abu-dhabi" data-circuit="Circuito de Yas Marina" data-location="Isla Yas" data-length="5.554">Abu Dabi</option>
+                                </select>
+                            </div>
+                            <div class="col-md-8">
+                                <label for="gpName" class="form-label">Nombre del Gran Premio</label>
+                                <input type="text" class="form-control" id="gpName" readonly required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="circuitType" class="form-label">Tipo de Circuito</label>
+                                <select class="form-select" id="circuitType">
+                                    <option value="urban">Circuito Urbano</option>
+                                    <option value="permanent">Circuito Permanente</option>
+                                    <option value="mixed">Mixto</option>
+                                    <option value="oval">Óvalo</option>
+                                </select>
+                            </div>
+                            <div class="col-md-12">
+                                <label for="circuit" class="form-label">Circuito</label>
+                                <input type="text" class="form-control" id="circuit" readonly required>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="pole" class="form-label">Pole Position</label>
+                                <input type="text" class="form-control" id="pole" placeholder="Apellido del piloto">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="fastestLap" class="form-label">Vuelta Rápida</label>
+                                <input type="text" class="form-control" id="fastestLap" placeholder="Apellido del piloto">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="winner" class="form-label">Ganador</label>
+                                <input type="text" class="form-control" id="winner" placeholder="Apellido del piloto" required>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="podium1" class="form-label">🥇 1er Puesto</label>
+                                <input type="text" class="form-control" id="podium1" placeholder="Apellido">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="podium2" class="form-label">🥈 2do Puesto</label>
+                                <input type="text" class="form-control" id="podium2" placeholder="Apellido">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="podium3" class="form-label">🥉 3er Puesto</label>
+                                <input type="text" class="form-control" id="podium3" placeholder="Apellido">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="totalLaps" class="form-label">Vueltas Totales</label>
+                                <input type="number" class="form-control" id="totalLaps" placeholder="Ej: 57">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="weather" class="form-label">Condiciones Climáticas</label>
+                                <select class="form-select" id="weather">
+                                    <option value="">-- Seleccionar --</option>
+                                    <option value="soleado">Soleado</option>
+                                    <option value="nublado">Nublado</option>
+                                    <option value="lluvia_ligera">Lluvia Ligera</option>
+                                    <option value="lluvia_intensa">Lluvia Intensa</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label">Clasificación Completa (Opcional)</label>
+                                <div id="classificationContainer">
+                                    <div class="classification-entry row g-2 mb-2">
+                                        <div class="col-2">
+                                            <input type="number" class="form-control form-control-sm" placeholder="Pos" min="1">
+                                        </div>
+                                        <div class="col-7">
+                                            <input type="text" class="form-control form-control-sm" placeholder="Apellido del piloto">
+                                        </div>
+                                        <div class="col-3">
+                                            <select class="form-select form-select-sm">
+                                                <option value="finished">Finalizó</option>
+                                                <option value="dnf">DNF</option>
+                                                <option value="dnq">DNQ</option>
+                                                <option value="dns">DNS</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-secondary mt-2" onclick="addClassificationEntry()">
+                                    <i class="bi bi-plus"></i> Agregar piloto
+                                </button>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="driverOfTheDay" class="form-label">Piloto del Día</label>
+                                <input type="text" class="form-control" id="driverOfTheDay" placeholder="Apellido del piloto">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="raceRating" class="form-label">Puntuación (1-10)</label>
+                                <input type="range" class="form-range" id="raceRating" min="1" max="10" value="5">
+                                <div class="d-flex justify-content-between">
+                                    <small>1 (Aburrida)</small>
+                                    <span id="ratingValue" class="badge bg-primary">5</span>
+                                    <small>10 (Épica)</small>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="notes" class="form-label">Tus Notas y Comentarios</label>
+                                <textarea class="form-control" id="notes" rows="2" placeholder="¿Cómo fue la carrera?"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="boringRace">
+                                    <label class="form-check-label" for="boringRace">
+                                        Carrera aburrida
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-danger w-100">
+                                    <i class="bi bi-check-circle"></i> Guardar Carrera
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal para clasificación completa -->
+        <div class="modal fade" id="classificationModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="classificationModalTitle">Clasificación Completa</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body modal-classification">
+                        <table class="classification-table" id="modalClassificationTable">
+                            <thead>
+                                <tr>
+                                    <th>Pos</th>
+                                    <th>Piloto</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN ESTADÍSTICAS -->
+        <div class="row mt-5" id="statsSection" style="display: none;">
+            <div class="col-12">
+                <h2><i class="bi bi-graph-up"></i> Tus Estadísticas</h2>
+                <div class="row row-cols-1 row-cols-md-3 g-4 mb-4">
+                    <div class="col">
+                        <div class="card text-center stats-card">
+                            <div class="card-body">
+                                <h1 class="display-4 text-danger" id="totalRaces">0</h1>
+                                <p class="card-text">Carreras registradas</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="card text-center stats-card">
+                            <div class="card-body">
+                                <h1 class="display-4 text-warning" id="differentCircuits">0</h1>
+                                <p class="card-text">Circuitos diferentes</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="card text-center stats-card">
+                            <div class="card-body">
+                                <h1 class="display-4 text-info" id="rainyRaces">0</h1>
+                                <p class="card-text">Carreras con lluvia</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LISTA DE CARRERAS -->
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2><i class="bi bi-grid-3x3-gap"></i> Tu Temporada</h2>
+                    <div>
+                        <select class="form-select me-2 d-inline-block" id="seasonFilter">
+                            <option value="">Todas las temporadas</option>
+                        </select>
+                        <button id="exportBtn" class="btn btn-outline-danger">
+                            <i class="bi bi-download"></i> Exportar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input type="text" class="form-control" id="searchInput" placeholder="Buscar GP, circuito, piloto...">
+                        </div>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <span class="badge bg-secondary" id="raceCount">0 carreras</span>
+                    </div>
+                </div>
+
+                <div id="racesList" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4">
+                </div>
+
+                <div id="emptyState" class="text-center py-5 my-5 text-muted">
+                    <i class="bi bi-flag" style="font-size: 3rem;"></i>
+                    <h3>¡Grid vacío!</h3>
+                    <p class="lead">No hay carreras registradas. Agregá la primera para empezar.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const raceForm = document.getElementById('raceForm');
+            const racesList = document.getElementById('racesList');
+            const emptyState = document.getElementById('emptyState');
+            const searchInput = document.getElementById('searchInput');
+            const seasonFilter = document.getElementById('seasonFilter');
+            const exportBtn = document.getElementById('exportBtn');
+            const gpSelector = document.getElementById('gpSelector');
+            const gpNameInput = document.getElementById('gpName');
+            const circuitInput = document.getElementById('circuit');
+            const circuitTypeInput = document.getElementById('circuitType');
+            const raceRating = document.getElementById('raceRating');
+            const ratingValue = document.getElementById('ratingValue');
+            const classificationContainer = document.getElementById('classificationContainer');
+            const classificationModal = new bootstrap.Modal(document.getElementById('classificationModal'));
+            const modalTableBody = document.querySelector('#modalClassificationTable tbody');
+
+            let allRaces = JSON.parse(localStorage.getItem('f1Races')) || [];
+
+            // CORRECCIÓN 1: Modo oscuro corregido
+            if (localStorage.getItem('darkMode') === 'true') {
+                document.body.classList.add('dark-mode');
+            }
+
+            window.toggleDarkMode = function() {
+                document.body.classList.toggle('dark-mode');
+                localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+            }
+
+            // Función para obtener imagen según tipo de circuito
+            function getCircuitImage(circuitType) {
+                const images = {
+                    'urban': '🏙️',
+                    'permanent': '🏁',
+                    'mixed': '🔄',
+                    'oval': '⭕'
+                };
+                return images[circuitType] || '🏁';
+            }
+
+            // CORRECCIÓN 2: Función para agregar clasificación corregida
+            window.addClassificationEntry = function() {
+                const newEntry = document.createElement('div');
+                newEntry.className = 'classification-entry row g-2 mb-2';
+                newEntry.innerHTML = `
+                    <div class="col-2">
+                        <input type="number" class="form-control form-control-sm" placeholder="Pos" min="1">
+                    </div>
+                    <div class="col-7">
+                        <input type="text" class="form-control form-control-sm" placeholder="Apellido del piloto">
+                    </div>
+                    <div class="col-3">
+                        <select class="form-select form-select-sm">
+                            <option value="finished">Finalizó</option>
+                            <option value="dnf">DNF</option>
+                            <option value="dnq">DNQ</option>
+                            <option value="dns">DNS</option>
+                        </select>
+                        <button type="button" class="btn btn-sm btn-outline-danger mt-1" onclick="this.parentElement.parentElement.remove()">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                `;
+                classificationContainer.appendChild(newEntry);
+            }
+
+            window.showClassification = function(raceId) {
+                const race = allRaces.find(r => r.id === raceId);
+                if (race && race.classification) {
+                    modalTableBody.innerHTML = '';
+                    document.getElementById('classificationModalTitle').textContent = `Clasificación - ${race.gpName}`;
+                    
+                    race.classification.sort((a, b) => a.position - b.position).forEach(entry => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td><strong>${entry.position}</strong></td>
+                            <td>${entry.driver}</td>
+                            <td><span class="badge bg-${getStatusBadge(entry.status)} status-badge">${getStatusText(entry.status)}</span></td>
+                        `;
+                        modalTableBody.appendChild(row);
+                    });
+                    
+                    classificationModal.show();
+                }
+            }
+
+            function getWeatherIcon(weather) {
+                const icons = {
+                    'soleado': '☀️',
+                    'nublado': '☁️',
+                    'lluvia_ligera': '🌦️',
+                    'lluvia_intensa': '🌧️'
+                };
+                return icons[weather] || '';
+            }
+
+            function getCountryFlag(gpName) {
+                const countryFlags = {
+                    'bahrein': '🇧🇭', 'arabia': '🇸🇦', 'australia': '🇦🇺', 'japon': '🇯🇵',
+                    'china': '🇨🇳', 'miami': '🇺🇸', 'emilia': '🇮🇹', 'monaco': '🇲🇨',
+                    'canada': '🇨🇦', 'espana': '🇪🇸', 'austria': '🇦🇹', 'gran-bretana': '🇬🇧',
+                    'hungria': '🇭🇺', 'belgica': '🇧🇪', 'paises-bajos': '🇳🇱', 'monza': '🇮🇹',
+                    'azerbaiyan': '🇦🇿', 'singapur': '🇸🇬', 'austin': '🇺🇸', 'mexico': '🇲🇽',
+                    'brasil': '🇧🇷', 'las-vegas': '🇺🇸', 'qatar': '🇶🇦', 'abu-dhabi': '🇦🇪'
+                };
+                return countryFlags[gpName] || '🏁';
+            }
+
+            function getStatusBadge(status) {
+                const badges = {
+                    'finished': 'success',
+                    'dnf': 'danger',
+                    'dnq': 'warning',
+                    'dns': 'secondary'
+                };
+                return badges[status] || 'secondary';
+            }
+
+            function getStatusText(status) {
+                const texts = {
+                    'finished': 'Finalizó',
+                    'dnf': 'DNF',
+                    'dnq': 'DNQ',
+                    'dns': 'DNS'
+                };
+                return texts[status] || status;
+            }
+
+            function init() {
+                updateRacesList();
+                updateSeasonFilter();
+                setCurrentDate();
+            }
+
+            function setCurrentDate() {
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('date').value = today;
+            }
+
+            raceRating.addEventListener('input', function() {
+                ratingValue.textContent = this.value;
+            });
+
+            // CORRECCIÓN 3: Event listener del selector de GP corregido
+            gpSelector.addEventListener('change', function() {
+                const selectedOption = this.options[this.selectedIndex];
+                if (selectedOption && selectedOption.value) {
+                    // CORRECCIÓN: Ahora sí se completa el nombre del GP
+                    gpNameInput.value = `Gran Premio de ${selectedOption.textContent}`;
+                    circuitInput.value = `${selectedOption.getAttribute('data-circuit')}, ${selectedOption.getAttribute('data-location')}`;
+                } else {
+                    gpNameInput.value = '';
+                    circuitInput.value = '';
+                }
+            });
+
+            raceForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const classificationEntries = [];
+                const classificationElements = classificationContainer.querySelectorAll('.classification-entry');
+                
+                // CORRECCIÓN: Recolección de datos de clasificación corregida
+                classificationElements.forEach(entry => {
+                    const positionInput = entry.querySelector('input[type="number"]');
+                    const driverInput = entry.querySelector('input[type="text"]');
+                    const statusSelect = entry.querySelector('select');
+                    
+                    if (positionInput && driverInput && statusSelect) {
+                        const position = positionInput.value;
+                        const driver = driverInput.value;
+                        const status = statusSelect.value;
+                        
+                        if (position && driver) {
+                            classificationEntries.push({
+                                position: parseInt(position),
+                                driver: driver,
+                                status: status
+                            });
+                        }
+                    }
+                });
+
+                const newRace = {
+                    id: Date.now(),
+                    season: parseInt(document.getElementById('season').value),
+                    round: parseInt(document.getElementById('round').value),
+                    gpName: document.getElementById('gpName').value,
+                    circuit: document.getElementById('circuit').value,
+                    date: document.getElementById('date').value,
+                    circuitType: document.getElementById('circuitType').value,
+                    pole: document.getElementById('pole').value,
+                    fastestLap: document.getElementById('fastestLap').value,
+                    winner: document.getElementById('winner').value,
+                    podium: [
+                        document.getElementById('podium1').value,
+                        document.getElementById('podium2').value,
+                        document.getElementById('podium3').value
+                    ].filter(pilot => pilot.trim() !== ''),
+                    classification: classificationEntries.sort((a, b) => a.position - b.position),
+                    totalLaps: document.getElementById('totalLaps').value,
+                    weather: document.getElementById('weather').value,
+                    driverOfTheDay: document.getElementById('driverOfTheDay').value,
+                    raceRating: document.getElementById('raceRating').value,
+                    notes: document.getElementById('notes').value,
+                    boringRace: document.getElementById('boringRace').checked,
+                    createdAt: new Date().toISOString()
+                };
+
+                allRaces.push(newRace);
+                saveRaces();
+                updateRacesList();
+                updateSeasonFilter();
+                raceForm.reset();
+                setCurrentDate();
+                // Limpiar clasificación
+                classificationContainer.innerHTML = `
+                    <div class="classification-entry row g-2 mb-2">
+                        <div class="col-2">
+                            <input type="number" class="form-control form-control-sm" placeholder="Pos" min="1">
+                        </div>
+                        <div class="col-7">
+                            <input type="text" class="form-control form-control-sm" placeholder="Apellido del piloto">
+                        </div>
+                        <div class="col-3">
+                            <select class="form-select form-select-sm">
+                                <option value="finished">Finalizó</option>
+                                <option value="dnf">DNF</option>
+                                <option value="dnq">DNQ</option>
+                                <option value="dns">DNS</option>
+                            </select>
+                        </div>
+                    </div>
+                `;
+                alert('¡Carrera agregada correctamente!');
+            });
+
+            function updateRacesList(filteredRaces = null) {
+                const racesToShow = filteredRaces || allRaces;
+                const raceCountElement = document.getElementById('raceCount');
+                
+                raceCountElement.textContent = `${racesToShow.length} ${racesToShow.length === 1 ? 'carrera' : 'carreras'}`;
+                
+                if (racesToShow.length === 0) {
+                    emptyState.style.display = 'block';
+                    racesList.style.display = 'none';
+                    document.getElementById('statsSection').style.display = 'none';
+                    return;
+                }
+
+                emptyState.style.display = 'none';
+                racesList.style.display = 'flex';
+                racesToShow.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                racesList.innerHTML = racesToShow.map(race => {
+                    const podiumText = race.podium && race.podium.length > 0 
+                        ? `🥇 ${race.podium[0] || '-'} | 🥈 ${race.podium[1] || '-'} | 🥉 ${race.podium[2] || '-'}`
+                        : '';
+
+                    return `
+                    <div class="col">
+                        <div class="card h-100 shadow-sm race-card">
+                            <div class="card-img-top circuit-img bg-secondary d-flex align-items-center justify-content-center text-white" style="font-size: 4rem;">
+                                ${getCircuitImage(race.circuitType)}
+                            </div>
+                            
+                            <div class="circuit-flag">${getCountryFlag(race.gpName.toLowerCase().replace('gran premio de ', '').toLowerCase().replace(' ', '-'))}</div>
+                            
+                            ${race.raceRating ? `
+                                <div class="race-score">
+                                    <i class="bi bi-star-fill"></i> ${race.raceRating}
+                                </div>
+                            ` : ''}
+
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="badge bg-danger">T${race.season}</span>
+                                    <span class="badge bg-dark">R${race.round}</span>
+                                </div>
+
+                                <h6 class="card-title">${race.gpName}</h6>
+                                <p class="card-text small text-muted">${race.circuit}</p>
+                                
+                                <div class="race-details">
+                                    ${race.winner ? `
+                                        <div class="mb-1">
+                                            <strong><i class="bi bi-trophy-fill text-warning"></i> Ganador:</strong>
+                                            <span class="ms-1">${race.winner}</span>
+                                        </div>
+                                    ` : ''}
+
+                                    ${race.weather ? `
+                                        <div class="mb-1 small">
+                                            <strong>Clima:</strong> ${getWeatherIcon(race.weather)} ${race.weather}
+                                        </div>
+                                    ` : ''}
+
+                                    ${podiumText ? `
+                                        <div class="mb-2 small">
+                                            <strong>Podio:</strong><br>${podiumText}
+                                        </div>
+                                    ` : ''}
+
+                                    ${race.classification && race.classification.length > 0 ? `
+                                        <div class="mt-2">
+                                            <strong>Clasificación:</strong>
+                                            <div class="classification-grid">
+                                                ${race.classification.slice(0, 3).map(entry => `
+                                                    <div class="classification-item">
+                                                        <span class="position-badge badge bg-${getStatusBadge(entry.status)}">${entry.position}</span>
+                                                        <span class="driver-name">${entry.driver}</span>
+                                                        <span class="badge bg-${getStatusBadge(entry.status)}">${getStatusText(entry.status)}</span>
+                                                    </div>
+                                                `).join('')}
+                                            </div>
+                                            ${race.classification.length > 3 ? `
+                                                <button class="btn btn-sm btn-outline-primary view-classification-btn w-100 mt-2" 
+                                                        onclick="showClassification(${race.id})">
+                                                    Ver los ${race.classification.length} pilotos
+                                                </button>
+                                            ` : ''}
+                                        </div>
+                                    ` : ''}
+
+                                    ${race.notes ? `
+                                        <p class="card-text small mt-2">${race.notes}</p>
+                                    ` : ''}
+                                </div>
+                            </div>
+
+                            <div class="card-footer bg-transparent">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">${new Date(race.date).toLocaleDateString('es-ES')}</small>
+                                    <button onclick="deleteRace(${race.id})" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    `;
+                }).join('');
+            }
+
+            window.calculateStatistics = function() {
+                if (allRaces.length === 0) {
+                    alert('No hay carreras para calcular estadísticas');
+                    return;
+                }
+                document.getElementById('statsSection').style.display = 'block';
+                document.getElementById('totalRaces').textContent = allRaces.length;
+                
+                const uniqueCircuits = new Set(allRaces.map(race => race.circuit));
+                document.getElementById('differentCircuits').textContent = uniqueCircuits.size;
+                
+                const rainyRaces = allRaces.filter(race => race.weather && race.weather.includes('lluvia'));
+                document.getElementById('rainyRaces').textContent = rainyRaces.length;
+                
+                document.getElementById('statsSection').scrollIntoView({ behavior: 'smooth' });
+            }
+
+            function updateSeasonFilter() {
+                const seasons = [...new Set(allRaces.map(race => race.season))].sort((a, b) => b - a);
+                seasonFilter.innerHTML = '<option value="">Todas las temporadas</option>' +
+                    seasons.map(season => `<option value="${season}">Temporada ${season}</option>`).join('');
+            }
+
+            searchInput.addEventListener('input', filterRaces);
+            seasonFilter.addEventListener('change', filterRaces);
+
+            function filterRaces() {
+                const searchTerm = searchInput.value.toLowerCase();
+                const selectedSeason = seasonFilter.value;
+                const filtered = allRaces.filter(race => {
+                    const matchesSearch = !searchTerm || 
+                        race.gpName.toLowerCase().includes(searchTerm) ||
+                        race.circuit.toLowerCase().includes(searchTerm) ||
+                        race.winner.toLowerCase().includes(searchTerm);
+                    const matchesSeason = !selectedSeason || race.season.toString() === selectedSeason;
+                    return matchesSearch && matchesSeason;
+                });
+                updateRacesList(filtered);
+            }
+
+            exportBtn.addEventListener('click', function() {
+                if (allRaces.length === 0) {
+                    alert('No hay carreras para exportar');
+                    return;
+                }
+                const dataStr = JSON.stringify(allRaces, null, 2);
+                const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+                const exportFileDefaultName = 'f1_diario_export.json';
+                const linkElement = document.createElement('a');
+                linkElement.setAttribute('href', dataUri);
+                linkElement.setAttribute('download', exportFileDefaultName);
+                linkElement.click();
+            });
+
+            window.deleteRace = function(id) {
+                if (confirm('¿Estás seguro de que querés eliminar esta carrera?')) {
+                    allRaces = allRaces.filter(race => race.id !== id);
+                    saveRaces();
+                    updateRacesList();
+                    updateSeasonFilter();
+                }
+            };
+
+            function saveRaces() {
+                localStorage.setItem('f1Races', JSON.stringify(allRaces));
+            }
+
+            init();
+        });
+    </script>
+</body>
+</html>
